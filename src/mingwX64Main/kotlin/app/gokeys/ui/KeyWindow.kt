@@ -190,8 +190,10 @@ object KeyWindow : PaintedWindow("gokeys-key", widthDp = 440, maxHeightDp = 480)
         val stageTop = y
         val stageBottom = y + ui.px(108)
         val armed = armed
-        if (armed) ui.c.roundRect(pad - ui.px(2), stageTop - ui.px(2), w - pad + ui.px(2), stageBottom + ui.px(2), ui.px(30), Theme.ACCENT_TINT)
-        ui.c.roundRect(pad, stageTop, w - pad, stageBottom, ui.px(28), Theme.CARD)
+        val halo = ui.px(2)
+        val haloRadius = ui.px(30)
+        if (armed) ui.c.roundRect(pad - halo, stageTop - halo, w - pad + halo, stageBottom + halo, haloRadius, Theme.ACCENT_TINT)
+        ui.c.roundRect(pad, stageTop, w - pad, stageBottom, concentricRadius(haloRadius, padding = 0, border = halo, own = ui.px(28)), Theme.CARD)
         if (!armed) ui.hit("stage", pad, stageTop, w - pad, stageBottom) { arm() }
         val remoteLabel = (t as? Target.Remote)?.key?.label?.takeIf { it.isNotEmpty() }
         val shown: List<String>? = when {

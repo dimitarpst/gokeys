@@ -82,5 +82,10 @@ kotlin {
                 implementation(libs.kotlinx.serialization.json)
             }
         }
+        mingwX64Test {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
     }
 }

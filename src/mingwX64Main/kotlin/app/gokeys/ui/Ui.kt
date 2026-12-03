@@ -5,6 +5,23 @@ package app.gokeys.ui
 import app.gokeys.Win
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.windows.*
+import kotlin.math.roundToInt
+
+/**
+ * Concentric corners: the radius for a shape nested inside a rounded container, so both corners share one centre.
+ * inner = outer − border − padding, never below half the outer radius (further apart, the corners stop reading as a
+ * pair); past that point it eases back to the inner shape's own radius, reaching it when the gap is twice the outer.
+ * All in pixels.
+ */
+fun concentricRadius(outer: Int, padding: Int, border: Int = 0, own: Int = outer / 2): Int {
+    val gap = maxOf(padding + border, 0)
+    val floor = outer / 2f
+    if (gap <= floor) return outer - gap
+    val full = outer * 2
+    if (gap >= full) return own
+    val t = (gap - floor) / (full - floor)
+    return (floor + (own - floor) * t).roundToInt()
+}
 
 /** A clickable area from the last paint. */
 class Hit(
@@ -96,8 +113,10 @@ class Ui(val c: Canvas, val width: Int, private val hovered: String?, private va
         for (name in names) {
             val right = x + maxOf(c.textWidth(name, font) + 2 * px(cap.inset), face)
             if (name.isEmpty() || look == Look.EMPTY) {
+                val line = px(2)
                 c.roundRect(x, top, right, top + face, radius, Theme.LINE)
-                c.roundRect(x + px(2), top + px(2), right - px(2), top + face - px(2), radius - px(2), Theme.CARD)
+                c.roundRect(x + line, top + line, right - line, top + face - line,
+                    concentricRadius(radius, padding = 0, border = line, own = radius - line), Theme.CARD)
             } else {
                 val ready = look == Look.READY
                 c.roundRect(x, top + edge, right, top + face + edge, radius, if (ready) Theme.ACCENT_EDGE else Theme.KEY_EDGE)

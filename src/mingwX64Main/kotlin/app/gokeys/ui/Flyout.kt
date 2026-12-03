@@ -37,6 +37,9 @@ object Flyout : PaintedWindow("gokeys-flyout", widthDp = 288, maxHeightDp = 600,
 
     override fun draw(ui: Ui): Int {
         val pad = ui.px(6)
+        // The first and last rows sit in the window's corners (Windows 11 rounds them to 8 dp; its 1 px border is
+        // drawn over the window's own edge, so it's already inside the pad).
+        val rowRadius = concentricRadius(ui.px(8), padding = pad, own = ui.px(8))
         var y = pad
 
         fun row(id: String, onClick: () -> Unit, content: (Int, Int) -> Unit) {
@@ -46,7 +49,7 @@ object Flyout : PaintedWindow("gokeys-flyout", widthDp = 288, maxHeightDp = 600,
                 ui.isHovered(id) -> Theme.HOVER
                 else -> Theme.SURFACE
             }
-            ui.c.roundRect(pad, y, ui.width - pad, bottom, ui.px(8), fill)
+            ui.c.roundRect(pad, y, ui.width - pad, bottom, rowRadius, fill)
             content(y, bottom)
             ui.hit(id, pad, y, ui.width - pad, bottom, onClick = onClick)
             y = bottom
